@@ -58,6 +58,52 @@ function estaOlhandoParaFrente(rosto) {
   return angulosValidos && olhosAbertos;
 }
 
+/**
+ * Redimensiona e faz o upload de uma imagem para o servidor.
+ * @param {string} matricula - O ID do usuário para nomear o arquivo.
+ * @param {string} imagePath - O caminho local da imagem original.
+ */
+const uploadResizedImageWithRNFetchBlob = async (matricula, imagePath) => {
+  const uploadUrl =
+    "https://frmas-localstorage-api-958161977853.us-central1.run.app/images/upload";
+
+  try {
+    // Redimensiona a imagem usando o ImageResizer
+    const { uri: resizedUri } = await ImageResizer.createResizedImage(
+      imagePath.replace("file://", ""),
+      224, // largura
+      224, // altura
+      "JPEG",
+      80, // qualidade (0-100)
+      0 // rotação (0)
+    );
+
+    const res = await RNFetchBlob.fetch(
+      "POST",
+      uploadUrl,
+      {
+        "Content-Type": "multipart/form-data",
+      },
+      [
+        { name: "id", data: matricula },
+        {
+          name: "file",
+          filename: `${matricula}.jpg`,
+          type: "image/jpeg",
+          data: RNFetchBlob.wrap(resizedUri), // Usa a URI da imagem redimensionada
+        },
+      ]
+    );
+
+    const data = JSON.parse(res.data);
+    console.log("Upload bem-sucedido!", data);
+    return data;
+  } catch (error) {
+    console.log("Erro no upload da imagem:", error);
+    throw error;
+  }
+};
+
 export default function CameraScreen() {
   const faceDetectionOptions = useRef({
     landmarkMode: "all",
@@ -69,55 +115,12 @@ export default function CameraScreen() {
   const [detectedFaces, setDetectedFaces] = useState([]);
   const [hasPermission, setHasPermission] = useState(false);
   const [isGazing, setIsGazing] = useState(false);
-  const [photo, setPhoto] = useState(true);
-  const [spinner, setSpinner] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false); // Novo estado para processamento
+  const [isCameraReady, setIsCameraReady] = useState(false);
+
   const { setServerPhotoPath, matricula, setMatriculaFormatada } = appContext();
   const camera = useRef(null);
   const navigation = useNavigation();
-
-  /**
-   * Redimensiona e faz upload da imagem para o servidor Comlurb
-   *
-   * @param {string} imagePath - Caminho local da imagem
-   * @param {string} imageName - Nome da imagem no servidor
-   * @returns {Promise<string>} Resposta textual do servidor
-   */
-  const uploadImageToComlurb = async (imagePath, imageName) => {
-    const url =
-      "https://comlurbdev.rio.rj.gov.br/extranet/Fotos/fotoRecoginizer/upload.php";
-    try {
-      const { uri: resizedUri } = await ImageResizer.createResizedImage(
-        imagePath.replace("file://", ""),
-        224,
-        224,
-        "JPEG",
-        80,
-        0
-      );
-
-      const response = await RNFetchBlob.fetch(
-        "POST",
-        url,
-        { "Content-Type": "multipart/form-data" },
-        [
-          {
-            name: "imagem",
-            filename: `${imageName}.jpg`,
-            type: "image/jpeg",
-            data: RNFetchBlob.wrap(resizedUri),
-          },
-          { name: "name", data: imageName },
-        ]
-      );
-
-      return await response.text();
-    } catch (error) {
-      console.error("Erro no processamento/upload:", error);
-      Alert.alert("Erro", "Falha ao enviar imagem para o servidor");
-      navigation.navigate("ErrorPhoto");
-      throw error;
-    }
-  };
 
   // Solicita permissão da câmera ao montar o componente
   useEffect(() => {
@@ -133,45 +136,31 @@ export default function CameraScreen() {
     })();
   }, []);
 
-  // Tirar foto quando o usuário estiver olhando para a câmera
-  useEffect(() => {
-    if (isGazing) {
-      (async function takePhoto() {
-        try {
-          const photo = await camera.current.takePhoto();
-          setPhoto(false);
-          setServerPhotoPath(photo.path);
-          setIsGazing(false);
-          setSpinner(true);
+  // Use useCallback para a função takePhoto para evitar recriação desnecessária
+  const handleTakePhoto = useCallback(async () => {
+    if (isProcessing || !isCameraReady) return; // impede erro
+    setIsProcessing(true);
 
-          const cleanedPath = photo.path.replace(/^file:\/\//, "");
-          let _primerioCaracter = matricula.toString().substring(0, 1);
-          let _matricula;
+    try {
+      const photo = await camera.current.takePhoto();
+      console.log("📷 Foto capturada:", photo.path);
 
-          if (matricula.toString().length <= 6) {
-            _matricula = "014" + matricula.toString().padStart(6, "0");
-          } else if (
-            _primerioCaracter === "8" &&
-            matricula.toString().length >= 6
-          ) {
-            _matricula = "0" + matricula.toString().padStart(6, "0");
-          } else {
-            _matricula = matricula.toString().padStart(6, "0");
-          }
-
-          setMatriculaFormatada(_matricula);
-
-          await uploadImageToComlurb(cleanedPath, _matricula);
-          setSpinner(false);
-          navigation.navigate("Sucesso");
-        } catch (error) {
-          console.error("Erro ao tirar foto:", error);
-          setIsGazing(false);
-          setPhoto(false);
-        }
-      })();
+      // resto do código...
+    } catch (error) {
+      console.error("Erro ao tirar foto:", error);
+      Alert.alert("Erro", "Não foi possível capturar a foto.");
+    } finally {
+      setIsProcessing(false);
     }
-  }, [isGazing]);
+  }, [isProcessing, isCameraReady]);
+
+  // Dispara a foto quando o usuário estiver olhando para a câmera
+  useEffect(() => {
+    if (isGazing && !isProcessing) {
+      // Verifica o novo estado de processamento
+      handleTakePhoto();
+    }
+  }, [isGazing, isProcessing, handleTakePhoto]);
 
   // Atualiza estado do olhar do usuário
   const handleDetectedFaces = useCallback(
@@ -225,18 +214,26 @@ export default function CameraScreen() {
 
   return (
     <GluestackUIProvider mode='light'>
-      {!spinner ? (
+      {isProcessing ? ( // Altera o render para o novo estado de processamento
+        <Box className='flex-1 bg-black justify-center items-center'>
+          <Spinner size='large' className='text-green-50' />
+        </Box>
+      ) : (
         <Box className='flex-1'>
           <Camera
             style={StyleSheet.absoluteFill}
             device={device}
-            isActive={photo}
+            isActive={!isProcessing} // Mantém a câmera ativa durante o processamento
             frameProcessor={frameProcessor}
             frameProcessorFps={5}
             orientation='portrait'
-            photo={photo}
+            photo={true}
             ref={camera}
             zoom={device.maxZoom}
+            onInitialized={() => {
+              console.log("📸 Camera pronta!");
+              setIsCameraReady(true);
+            }}
           />
           <ImageBackground
             style={{
@@ -255,10 +252,6 @@ export default function CameraScreen() {
               {isGazing ? "Olhando para a câmera" : "Olhe para a câmera"}
             </Text>
           </Box>
-        </Box>
-      ) : (
-        <Box className='flex-1 bg-black justify-center items-center'>
-          <Spinner size='large' className='text-green-50' />
         </Box>
       )}
     </GluestackUIProvider>
