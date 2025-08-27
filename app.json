@@ -3,6 +3,7 @@
     "name": "framscliente",
     "slug": "framscliente",
     "version": "1.1.0",
+    "schema": "sqlserver",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",

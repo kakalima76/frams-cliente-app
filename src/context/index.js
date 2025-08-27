@@ -1,5 +1,6 @@
 // src/context/AppContext.js
 import React, { createContext, useState, useContext } from "react";
+import useCurrentLocation from "@/src/hooks/location";
 
 /**
  * Contexto global da aplicação.
@@ -29,6 +30,13 @@ export const AppProvider = ({ children }) => {
   /** Matrícula formatada para exibição */
   const [matriculFormatada, setMatriculaFormatada] = useState(null);
 
+  const { location, errorMsg, loading } = useCurrentLocation();
+
+  const urls = {
+    cloudstorage: `https://frams-localstorage-api-399941762283.us-central1.run.app`,
+    sqlserver: `https://frams-sqlserver-api-399941762283.us-central1.run.app`,
+  };
+
   /**
    * Reseta todos os estados do contexto para seus valores iniciais.
    * @returns {void}
@@ -51,6 +59,8 @@ export const AppProvider = ({ children }) => {
     matriculFormatada,
     setMatriculaFormatada,
     resetaTudo,
+    location,
+    urls,
   };
 
   return (

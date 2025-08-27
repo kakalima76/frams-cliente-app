@@ -17,8 +17,13 @@ export default function SucessoScreen() {
   //#region ESTADOS
 
   const navigation = useNavigation();
-  const { serverPhotoPath, setServerPhotoPath, matriculFormatada } =
-    appContext();
+  const {
+    serverPhotoPath,
+    setServerPhotoPath,
+    matriculFormatada,
+    urls,
+    location,
+  } = appContext();
 
   //#endregion
 
@@ -33,7 +38,7 @@ export default function SucessoScreen() {
       return;
     }
 
-    const SERVER_URL = `https://frmas-localstorage-api-958161977853.us-central1.run.app/images/delete/${matriculFormatada}`;
+    const SERVER_URL = `${urls.sqlserver}/images/delete/${matriculFormatada}`;
 
     console.log("Deletando imagem:", SERVER_URL);
 
@@ -61,6 +66,7 @@ export default function SucessoScreen() {
 
   const handleOK = () => {
     setServerPhotoPath(null);
+    const { latitude, longitude } = location;
     navigation.navigate("Login");
   };
 

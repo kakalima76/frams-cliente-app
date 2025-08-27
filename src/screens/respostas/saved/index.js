@@ -10,9 +10,80 @@ import { appContext } from "@/src/context";
 
 export default function SavedScreen() {
   const navigation = useNavigation();
-  const { serverPhotoPath, setServerPhotoPath } = appContext();
+  const {
+    serverPhotoPath,
+    setServerPhotoPath,
+    urls,
+    matriculFormatada,
+    location,
+  } = appContext();
 
-  const handleOK = () => {
+  /**
+   * Função assíncrona para atualizar dados de localização do usuário.
+   * Ela aceita o ID, latitude e longitude como parâmetros separados.
+   * * @param {string} id - O identificador único do evento.
+   * @param {number} lat - A latitude do evento.
+   * @param {number} lng - A longitude do evento.
+   * @returns {Promise<object|null>} Retorna os dados de resposta em caso de sucesso ou null em caso de falha.
+   */
+  async function atualizarDadosUsuario(id, lat, lng) {
+    // Constrói o objeto de dados com base nos parâmetros
+    const data = {
+      id: id,
+      lat: lat,
+      lng: lng,
+    };
+
+    try {
+      const response = await axios.post(
+        `${urls.sqlserver}/location-data`,
+        data,
+        {
+          // Opcional: Você pode incluir cabeçalhos adicionais aqui, como um token de autorização.
+          // headers: {
+          //     'Authorization': 'Bearer YOUR_TOKEN_HERE',
+          //     'Content-Type': 'application/json'
+          // }
+        }
+      );
+
+      console.log("Dados enviados com sucesso:", response.data);
+      return response.data; // Retorna os dados da resposta do servidor
+    } catch (error) {
+      // Manipula erros da requisição
+      if (error.response) {
+        // O servidor respondeu com um status de erro (ex: 404, 500)
+        console.error(
+          "Erro na resposta do servidor:",
+          error.response.status,
+          error.response.data
+        );
+      } else if (error.request) {
+        // A requisição foi feita, mas não houve resposta
+        console.error("Nenhuma resposta recebida do servidor.");
+      } else {
+        // Algum outro erro aconteceu
+        console.error("Erro ao configurar a requisição:", error.message);
+      }
+      return null; // Retorna nulo em caso de falha
+    }
+  }
+
+  // --- Exemplo de uso ---
+  // É necessário incluir a biblioteca Axios no seu HTML, por exemplo:
+  // <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+  // Chame a nova função com os atributos separados
+  const userId = "user-001";
+  const userLat = -23.55052;
+  const userLng = -46.633308;
+
+  // Descomente a linha abaixo para testar o envio
+  // atualizarDadosUsuario(userId, userLat, userLng);
+
+  const handleOK = async () => {
+    const { latitude, longitude } = location;
+    await atualizarDadosUsuario(matriculFormatada, latitude, longitude);
     setServerPhotoPath(null);
     navigation.navigate("AvisoBiometria");
   };

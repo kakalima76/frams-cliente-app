@@ -49,7 +49,7 @@ const isJpgByMagicNumber = async (filePath) => {
 
 export default function LoginScreen() {
   const navigation = useNavigation();
-  const { setServerPhotoPath, matricula, setMatricula, resetaTudo } =
+  const { setServerPhotoPath, matricula, setMatricula, resetaTudo, urls } =
     appContext();
 
   // Resetar estados e listar imagens do servidor ao montar componente
@@ -80,7 +80,9 @@ export default function LoginScreen() {
 
     setMatricula(_matricula);
 
-    const imageUrl = `https://frmas-localstorage-api-958161977853.us-central1.run.app/images/${_matricula}/url`;
+    const imageUrl = `${urls.cloudstorage}/images/${_matricula}/url`;
+
+    console.log("url", imageUrl);
 
     try {
       const res = await axios(imageUrl);
