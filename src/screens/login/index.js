@@ -152,7 +152,11 @@ export default function LoginScreen() {
               </Input>
               <Button
                 className='w-72 h-16 rounded-full bg-blue-100 self-center'
-                onPress={async () => navigation.navigate("AvisoCodigo")} //await downloadImage(matricula)
+                onPress={async () =>
+                  matricula
+                    ? navigation.navigate("AvisoCodigo")
+                    : console.log("digite uma matricula")
+                } //await downloadImage(matricula)
               >
                 <ButtonText className='text-3xl text-blue-950'>
                   acessar
