@@ -15,6 +15,8 @@ import SavedScreen from "../screens/respostas/saved";
 import ErrorListarScreen from "../screens/respostas/errors/listar";
 import AvisoBiometriaScreen from "../screens/aviso/biometria";
 import VerificacaoSucessoBiometriaScreen from "../screens/respostas/sucesso/biometria";
+import EmailCodeScreen from "../screens/login/email-code";
+import AvisoCodeScreen from "../screens/login/aviso-codigo";
 
 // Importe suas telas
 
@@ -43,67 +45,79 @@ function AppStack() {
         <Stack.Screen
           name='VerificacaoBiometria'
           component={VerificacaoSucessoBiometriaScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name='EmailCodigo'
+          component={EmailCodeScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name='AvisoCodigo'
+          component={AvisoCodeScreen}
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='AvisoBiometria'
           component={AvisoBiometriaScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='Login'
           component={LoginScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='Camera'
           component={CameraScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='Luz'
           component={LuzScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='Aviso'
           component={AvisoScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='Sucesso'
           component={SucessoScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='Saved'
           component={SavedScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='Insucesso'
           component={InsucessoScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='ErrorPhoto'
           component={ErrorPhotoScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
 
         <Stack.Screen
           name='ErrorListar'
           component={ErrorListarScreen}
-          options={{ headerShown: false }} // Título do cabeçalho para a tela inicial
+          options={{ headerShown: false }}
         />
       </Stack.Navigator>
     </NavigationContainer>

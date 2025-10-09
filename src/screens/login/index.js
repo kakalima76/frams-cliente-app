@@ -13,7 +13,7 @@ import { appContext } from "@/src/context";
 import { Buffer } from "buffer";
 import axios from "axios";
 
-const image = require("../../../assets/login.jpg"); // Caminho relativo da imagem
+const image = require("@/assets/login.jpg");
 
 /**
  * Verifica se um arquivo é um JPEG válido lendo seu cabeçalho (número mágico).
@@ -49,8 +49,14 @@ const isJpgByMagicNumber = async (filePath) => {
 
 export default function LoginScreen() {
   const navigation = useNavigation();
-  const { setServerPhotoPath, matricula, setMatricula, resetaTudo, urls } =
-    appContext();
+  const {
+    setServerPhotoPath,
+    matricula,
+    setMatricula,
+    resetaTudo,
+    urls,
+    setIsValidJPG,
+  } = appContext();
 
   // Resetar estados e listar imagens do servidor ao montar componente
   useEffect(() => {
@@ -63,6 +69,8 @@ export default function LoginScreen() {
    * @param {string} matricula - Matrícula do usuário
    */
   const downloadImage = async (matricula) => {
+    console.log("cliquei");
+
     if (!matricula) {
       return;
     }
@@ -97,15 +105,17 @@ export default function LoginScreen() {
 
       const isValidJPG = await isJpgByMagicNumber(localPath);
 
+      setIsValidJPG();
+
       if (isValidJPG) {
         setServerPhotoPath(localPath);
-        navigation.navigate("Saved");
+        navigation.navigate("EmailCodigo");
         return;
       }
     } catch (error) {
       // Se o erro for um "404 Not Found", ignora e continua o fluxo.
       if (error.response && error.response.status === 404) {
-        navigation.navigate("Luz");
+        navigation.navigate("EmailCodigo");
         return;
       }
 
@@ -134,7 +144,7 @@ export default function LoginScreen() {
                 <InputField
                   placeholder='Entre com sua matrícula...'
                   className='text-black font-bold text-xl'
-                  keyboardType='numeric'
+                  keyboardType='email'
                   onChangeText={(value) => {
                     setMatricula(value);
                   }}
@@ -142,7 +152,7 @@ export default function LoginScreen() {
               </Input>
               <Button
                 className='w-72 h-16 rounded-full bg-blue-100 self-center'
-                onPress={async () => await downloadImage(matricula)}
+                onPress={async () => navigation.navigate("AvisoCodigo")} //await downloadImage(matricula)
               >
                 <ButtonText className='text-3xl text-blue-950'>
                   acessar
